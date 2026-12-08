@@ -2,6 +2,7 @@
 # Sanu Code: runs this fork from source beside an installed T3 Code, with its own data in ~/.sanucode.
 #   sanucode           serve the web app (extra flags pass through, e.g. --share --built)
 #   sanucode app       open the desktop app (shares data with the web app; run one at a time)
+#   sanucode build     build Sanu Code.app and put it in /Applications (macOS)
 #   sanucode import    replace Sanu Code's threads and preferences with a fresh copy of T3 Code's
 #   sanucode install   link `sanucode` and `sn` in ~/.local/bin to this checkout
 set -eu
@@ -11,7 +12,7 @@ home="$HOME/.sanucode"
 
 case "${1:-}" in
   help | -h | --help)
-    sed -n '2,6s/^# //p' "$repo/scripts/sanucode"
+    sed -n '2,7s/^# //p' "$repo/scripts/sanucode"
     exit 0
     ;;
   install)
@@ -41,6 +42,35 @@ case "${1:-}" in
   app)
     shift
     set -- dev:desktop --home-dir "$home" "$@"
+    ;;
+  build)
+    shift
+    if [ "$(uname)" != Darwin ]; then
+      echo "sanucode: build makes the macOS app, so it runs only on a Mac." >&2
+      exit 1
+    fi
+    # Replacing the app under a running copy crashes it, and `vp i` breaks a running `sn`.
+    if [ -e "$home/userdata/statev2.sqlite-wal" ]; then
+      echo "sanucode: Sanu Code is running. Quit it, then build again." >&2
+      exit 1
+    fi
+
+    out="$repo/release/sanucode"
+    app="/Applications/Sanu Code.app"
+    rm -rf "$out"
+    vp i
+    # Either one adds an update feed, and T3 Code's would replace Sanu Code with T3 Code.
+    unset GITHUB_REPOSITORY T3CODE_DESKTOP_UPDATE_REPOSITORY
+    vp env exec --node "$node_version" vp run dist:desktop:artifact \
+      --platform mac --target dir --output-dir "$out" "$@"
+
+    set -- "$out"/mac*/"Sanu Code.app"
+    rm -rf "$app"
+    mv "$1" "$app"
+    rm -rf "$out"
+    echo
+    echo "Installed $app."
+    exit 0
     ;;
   import)
     t3_data="$HOME/.t3/userdata"
