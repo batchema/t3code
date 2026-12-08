@@ -85,7 +85,9 @@ export const desktopClerkFrontendApiHostname = resolveDesktopClerkFrontendApiHos
     : __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__,
 );
 
-function createDesktopClerkBridge(stateDir: string, isDevelopment: boolean, userDataPath: string) {
+// No `renderer`: it makes Clerk claim the link scheme on every launch for its sign-in callback.
+// Sanu Code leaves t3code:// links to an installed T3 Code, so that callback could never land here.
+function createDesktopClerkBridge(stateDir: string, userDataPath: string) {
   return createClerkBridge({
     storage: openClerkTokenStorage(
       stateDir,
@@ -94,16 +96,6 @@ function createDesktopClerkBridge(stateDir: string, isDevelopment: boolean, user
     ),
     manageSingleInstanceLock: false,
     passkeys: true,
-    // `renderer` makes Clerk claim the link scheme on every launch for its sign-in callback.
-    // A build without a Clerk key has no sign-in, so it leaves links to an installed T3 Code.
-    ...(desktopClerkFrontendApiHostname === undefined
-      ? {}
-      : {
-          renderer: {
-            scheme: ElectronProtocol.getDesktopScheme(isDevelopment),
-            host: ElectronProtocol.DESKTOP_HOST,
-          },
-        }),
   });
 }
 
@@ -147,8 +139,7 @@ export const make = Effect.gen(function* () {
 
   yield* Effect.acquireRelease(
     Effect.try({
-      try: () =>
-        createDesktopClerkBridge(environment.stateDir, environment.isDevelopment, userDataPath),
+      try: () => createDesktopClerkBridge(environment.stateDir, userDataPath),
       catch: (cause) =>
         new DesktopClerkBridgeInitializationError({
           stateDir: environment.stateDir,

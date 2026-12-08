@@ -33,7 +33,9 @@ missing, and takes several minutes. Quit Sanu Code before you run it.
 
 The app does not update itself: run `git pull`, then `sn build`. It is unsigned, so macOS may ask
 again for permissions such as folder access after each build. Once you use the app, stop using
-`sn app`: each encrypts saved connections with its own key, so neither can read the other's.
+`sn app`: each encrypts saved connections with its own key, so neither can read the other's. If
+saved connections stop loading or saving, quit Sanu Code, rename
+`~/.sanucode/userdata/connection-catalog.json`, and pair them again.
 
 The app leaves the `t3` command and `t3code://` links to T3 Code. Links that return through one,
 such as a pairing link opened in a browser or the end of a ChatGPT sign-in, open T3 Code. Paste
