@@ -29,7 +29,9 @@ only while their command does; keep its terminal open while you need it, includi
 
 `sn build` makes Sanu Code a regular Mac app with its own name, data, and port, so it sits beside
 T3 Code in `/Applications`. The build needs Rust and the Xcode Command Line Tools, names anything
-missing, and takes several minutes. Quit Sanu Code before you run it.
+missing, and takes several minutes. Quit Sanu Code before you run it. Keep the Clerk keys from
+`.env.example` out of your `.env`: with them, Sanu Code shows a T3 Connect sign-in that cannot
+finish.
 
 The app does not update itself: run `git pull`, then `sn build`. It is unsigned, so macOS may ask
 again for permissions such as folder access after each build. Once you use the app, stop using
