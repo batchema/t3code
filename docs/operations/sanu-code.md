@@ -1,7 +1,7 @@
 # Sanu Code
 
-Sanu Code is this fork run from source beside an installed T3 Code. It keeps its own data in
-`~/.sanucode`, so the installed app, its database, and its connections stay untouched.
+Sanu Code is this fork, built from source to run beside an installed T3 Code. It keeps its own
+data in `~/.sanucode`, so the installed app, its database, and its connections stay untouched.
 
 ## Set up
 
@@ -16,13 +16,32 @@ This links `sanucode` and its alias `sn` in `~/.local/bin` to that checkout, so 
 updates the command. `sn help` lists every command. Sanu Code runs on the Node version pinned in
 `package.json`, even when a Node version manager such as nvm selects another one.
 
-| Command  | Opens                                                                                    |
-| -------- | ---------------------------------------------------------------------------------------- |
-| `sn app` | The desktop app                                                                          |
-| `sn`     | The web app at `http://localhost:5733`. Open the `pairingUrl` it prints once per browser |
+| Command    | Does                                                                                           |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `sn build` | Builds the Sanu Code app and puts it in `/Applications` (macOS)                                |
+| `sn app`   | Opens the desktop app straight from the checkout                                               |
+| `sn`       | Opens the web app at `http://localhost:5733`. Open the `pairingUrl` it prints once per browser |
 
-Both use the same data and ports, so run one at a time. Sanu Code runs only while that command
-does; keep its terminal open while you need it, including from your phone.
+The app, `sn app`, and `sn` share their data and port, so run one at a time. `sn app` and `sn` run
+only while their command does; keep its terminal open while you need it, including from your phone.
+
+## The Sanu Code app
+
+`sn build` makes Sanu Code a regular Mac app with its own name, data, and port, so it sits beside
+T3 Code in `/Applications`. The build needs Rust and the Xcode Command Line Tools, names anything
+missing, and takes several minutes. Quit Sanu Code before you run it. Keep the Clerk keys from
+`.env.example` out of your `.env`: with them, Sanu Code shows a T3 Connect sign-in that cannot
+finish.
+
+The app does not update itself: run `git pull`, then `sn build`. It is unsigned, so macOS may ask
+again for permissions such as folder access after each build. Once you use the app, stop using
+`sn app`: each encrypts saved connections with its own key, so neither can read the other's. If
+saved connections stop loading or saving, quit Sanu Code, rename
+`~/.sanucode/userdata/connection-catalog.json`, and pair them again.
+
+The app leaves the `t3` command and `t3code://` links to T3 Code. Links that return through one,
+such as a pairing link opened in a browser or the end of a ChatGPT sign-in, open T3 Code. Paste
+pairing links into Sanu Code instead.
 
 ## Move over from T3 Code
 
@@ -45,15 +64,15 @@ Reconnect devices as described below.
 Sanu Code has no T3 Connect, because official builds carry the relay configuration and a build
 from source does not. Phones and other machines reach it over your local network or Tailscale.
 
-1. Start `sn app`, open **Settings → Sharing & access**, and turn on **Network access**. The app
-   restarts.
+1. Open the Sanu Code app or `sn app`, open **Settings → Sharing & access**, and turn on
+   **Network access**. The app restarts.
 2. Create a pairing link with an address your phone can reach, such as your computer's Tailscale
    address.
 3. In the mobile app, open **Settings → Environments → Add environment** and scan the QR code.
 
-Pair from `sn app`, which lists your computer's network addresses. The paired phone also reaches
-`sn`, whose server listens on every interface at the same port. Plain HTTP works over Tailscale.
-For HTTPS, enable HTTPS certificates for your tailnet, then use `sn --share --built`.
+Pair from the desktop app, which lists your computer's network addresses. The paired phone also
+reaches `sn`, whose server listens on every interface at the same port. Plain HTTP works over
+Tailscale. For HTTPS, enable HTTPS certificates for your tailnet, then use `sn --share --built`.
 
 ## Connect other machines
 
@@ -71,6 +90,6 @@ unique to this fork only work on machines that run Sanu Code.
 
 ## Day to day
 
-- Update with `git pull` in the checkout, then restart Sanu Code.
+- Update with `git pull` in the checkout, then run `sn build` again or restart `sn`.
 - Keep T3 Code installed as a fallback, but never run agents in the same worktree from both apps.
 - Once you stop using T3 Code, remove its environment from your phone and other clients.
