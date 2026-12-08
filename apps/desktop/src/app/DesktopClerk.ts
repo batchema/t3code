@@ -94,10 +94,16 @@ function createDesktopClerkBridge(stateDir: string, isDevelopment: boolean, user
     ),
     manageSingleInstanceLock: false,
     passkeys: true,
-    renderer: {
-      scheme: ElectronProtocol.getDesktopScheme(isDevelopment),
-      host: ElectronProtocol.DESKTOP_HOST,
-    },
+    // `renderer` makes Clerk claim the link scheme on every launch for its sign-in callback.
+    // A build without a Clerk key has no sign-in, so it leaves links to an installed T3 Code.
+    ...(desktopClerkFrontendApiHostname === undefined
+      ? {}
+      : {
+          renderer: {
+            scheme: ElectronProtocol.getDesktopScheme(isDevelopment),
+            host: ElectronProtocol.DESKTOP_HOST,
+          },
+        }),
   });
 }
 

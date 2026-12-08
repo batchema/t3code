@@ -171,6 +171,8 @@ describe("DesktopClerk", () => {
         [{ path: NodePath.join(NodePath.resolve(clerkStateDir), "clerk") }],
       ]);
       assert.notStrictEqual(createClerkBridgeMock.mock.calls[0]?.[0]?.storage, storageAdapter);
+      // With no Clerk key, the bridge must not claim the t3code:// scheme from T3 Code.
+      assert.isUndefined(createClerkBridgeMock.mock.calls[0]?.[0]?.renderer);
     },
   );
 

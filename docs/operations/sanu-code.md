@@ -22,8 +22,8 @@ updates the command. `sn help` lists every command. Sanu Code runs on the Node v
 | `sn app`   | Opens the desktop app straight from the checkout                                               |
 | `sn`       | Opens the web app at `http://localhost:5733`. Open the `pairingUrl` it prints once per browser |
 
-All three use the same data and port, so run one at a time. `sn app` and `sn` run only while their
-command does; keep its terminal open while you need it, including from your phone.
+The app, `sn app`, and `sn` share their data and port, so run one at a time. `sn app` and `sn` run
+only while their command does; keep its terminal open while you need it, including from your phone.
 
 ## The Sanu Code app
 
@@ -32,9 +32,12 @@ T3 Code in `/Applications`. The build needs Rust and the Xcode Command Line Tool
 missing, and takes several minutes. Quit Sanu Code before you run it.
 
 The app does not update itself: run `git pull`, then `sn build`. It is unsigned, so macOS may ask
-again for permissions such as folder access after each build. It leaves the `t3` command and
-`t3code://` links, such as pairing links opened in a browser, to T3 Code; paste those links into
-Sanu Code instead.
+again for permissions such as folder access after each build. Once you use the app, stop using
+`sn app`: each encrypts saved connections with its own key, so neither can read the other's.
+
+The app leaves the `t3` command and `t3code://` links to T3 Code. Links that return through one,
+such as a pairing link opened in a browser or the end of a ChatGPT sign-in, open T3 Code. Paste
+pairing links into Sanu Code instead.
 
 ## Move over from T3 Code
 
